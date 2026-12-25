@@ -356,7 +356,7 @@ public class Actions {
 	public void showPlayerPopupMenu(CoordinatesInWorld targetCoordinates, Component component, int x, int y) {
 		ViewerFacade viewerFacade = mainWindow.getViewerFacade();
 		if (viewerFacade != null) {
-			if (viewerFacade.canSavePlayerLocations()) {
+			if (!viewerFacade.isNetherMap() && viewerFacade.canSavePlayerLocations()) {
 				new MovePlayerPopupMenu(this, viewerFacade.getMovablePlayerList(), targetCoordinates)
 						.show(component, x, y);
 			}

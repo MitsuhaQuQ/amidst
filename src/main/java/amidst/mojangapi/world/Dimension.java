@@ -39,7 +39,7 @@ public enum Dimension {
 	}
 
 	public static String[] getSelectable() {
-		return new String[] { OVERWORLD.getDisplayName(), END.getDisplayName() };
+		return new String[] { OVERWORLD.getDisplayName(), END.getDisplayName(), NETHER.getDisplayName() };
 	}
 
 	private final int id;

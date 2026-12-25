@@ -27,6 +27,7 @@ public class AmidstSettings {
 	public final Setting<Boolean> showWoodlandMansions;
 	public final Setting<Boolean> showOceanFeatures;
 	public final Setting<Boolean> showNetherFortresses;
+	public final Setting<Boolean> showNetherFossils;
 	public final Setting<Boolean> showEndCities;
 	public final Setting<Boolean> showBastionRemnants;
 	public final Setting<Boolean> showRuinedPortals;
@@ -71,6 +72,7 @@ public class AmidstSettings {
 		showOceanMonuments         = Setting.createBoolean(  preferences, "oceanMonumentIcons",   true);
 		showWoodlandMansions       = Setting.createBoolean(  preferences, "woodlandMansionIcons", true);
 		showOceanFeatures          = Setting.createBoolean(  preferences, "oceanFeaturesIcons",   true);
+		showNetherFossils          = Setting.createBoolean(  preferences, "netherFossilIcons",    false);
 		showNetherFortresses       = Setting.createBoolean(  preferences, "netherFortressIcons",  false);
 		showEndCities              = Setting.createBoolean(  preferences, "endCityIcons",         false);
 		showBastionRemnants        = Setting.createBoolean(  preferences, "bastionRemnantIcons",  false);

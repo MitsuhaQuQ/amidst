@@ -63,6 +63,7 @@ import amidst.logging.AmidstLogger;
 import amidst.logging.AmidstMessageBox;
 import amidst.mojangapi.minecraftinterface.MinecraftInterfaceException;
 import amidst.mojangapi.world.World;
+import amidst.mojangapi.world.Dimension;
 import amidst.mojangapi.world.WorldOptions;
 import amidst.mojangapi.world.biome.Biome;
 import amidst.mojangapi.world.biome.UnknownBiomeIdException;
@@ -398,13 +399,17 @@ public class BiomeExporterDialog {
 		graphics.setComposite(tempComposite);
 	}
 
-	public void createAndShow(World world, FragmentGraphToScreenTranslator translator,
+	public void createAndShow(World world, Dimension dimension, FragmentGraphToScreenTranslator translator,
 			Consumer<Entry<ProgressEntryType, Integer>> progressListener) {
 
 		menuBarSupplier.get().setMenuItemsEnabled(new String[] { "Export Biomes to Image ...", "Biome Profile" }, false);
 
 		this.worldOptions = world.getWorldOptions();
-		this.biomeDataOracle = world.getOverworldBiomeDataOracle();
+		this.biomeDataOracle = switch (dimension) {
+		case NETHER -> world.getNetherBiomeDataOracle().orElseThrow();
+		case END -> world.getEndBiomeDataOracle().orElse(world.getOverworldBiomeDataOracle());
+		case OVERWORLD -> world.getOverworldBiomeDataOracle();
+		};
 		this.progressListener = progressListener;
 
 		CoordinatesInWorld defaultTopLeft = translator.screenToWorld(new Point(0, 0));

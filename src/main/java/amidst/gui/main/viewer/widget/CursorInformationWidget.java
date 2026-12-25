@@ -10,7 +10,6 @@ import amidst.documentation.NotThreadSafe;
 import amidst.fragment.Fragment;
 import amidst.fragment.FragmentGraph;
 import amidst.gui.main.viewer.FragmentGraphToScreenTranslator;
-import amidst.logging.AmidstLogger;
 import amidst.mojangapi.world.Dimension;
 import amidst.mojangapi.world.biome.Biome;
 import amidst.mojangapi.world.biome.BiomeList;
@@ -27,6 +26,7 @@ public class CursorInformationWidget extends TextWidget {
 	private final FragmentGraphToScreenTranslator translator;
 	private final Setting<Dimension> dimensionSetting;
 	private final BiomeList biomeList;
+	private final boolean hasEndBiomes;
 
 	@CalledOnlyBy(AmidstThread.EDT)
 	public CursorInformationWidget(
@@ -34,8 +34,9 @@ public class CursorInformationWidget extends TextWidget {
 			FragmentGraph graph,
 			FragmentGraphToScreenTranslator translator,
 			Setting<Dimension> dimensionSetting,
-			BiomeList biomeList) {
+			BiomeList biomeList, boolean hasEndBiomes) {
 		super(anchor);
+		this.hasEndBiomes = hasEndBiomes;
 		this.graph = graph;
 		this.translator = translator;
 		this.dimensionSetting = dimensionSetting;
@@ -58,18 +59,14 @@ public class CursorInformationWidget extends TextWidget {
 	@CalledOnlyBy(AmidstThread.EDT)
 	private String getBiomeNameAt(CoordinatesInWorld coordinates) {
 		Dimension dimension = dimensionSetting.get();
-		if (dimension.equals(Dimension.OVERWORLD)) {
-			return getOverworldBiomeNameAt(coordinates);
-		} else if (dimension.equals(Dimension.END)) {
-			return biomeList.getByIdOrNull(DefaultBiomes.theEnd).getName();
-		} else {
-			AmidstLogger.warn("unsupported dimension");
-			return UNKNOWN_BIOME_NAME;
+		if (dimension != Dimension.END || hasEndBiomes) {
+			return getMapBiomeNameAt(coordinates);
 		}
+		return biomeList.getByIdOrNull(DefaultBiomes.theEnd).getName();
 	}
 
 	@CalledOnlyBy(AmidstThread.EDT)
-	private String getOverworldBiomeNameAt(CoordinatesInWorld coordinates) {
+	private String getMapBiomeNameAt(CoordinatesInWorld coordinates) {
 		Fragment fragment = graph.getFragmentAt(coordinates);
 		if (fragment != null && fragment.getState().equals(Fragment.State.LOADED)) {
 			long x = coordinates.getXRelativeToFragmentAs(Resolution.QUARTER);

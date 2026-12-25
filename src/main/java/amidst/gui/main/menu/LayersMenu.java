@@ -1,13 +1,11 @@
 package amidst.gui.main.menu;
 
-import java.util.LinkedList;
-import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.IntPredicate;
 
 import javax.swing.ButtonGroup;
 import javax.swing.ImageIcon;
-import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JMenu;
-import javax.swing.JMenuItem;
 
 import amidst.AmidstSettings;
 import amidst.ResourceLoader;
@@ -24,141 +22,102 @@ public class LayersMenu {
 	private final JMenu menu;
 	private final AmidstSettings settings;
 	private final Setting<Dimension> dimensionSetting;
-	private final List<JMenuItem> overworldMenuItems = new LinkedList<>();
-	private final List<JMenuItem> endMenuItems = new LinkedList<>();
-	private volatile ViewerFacade viewerFacade;
+	private IntPredicate hasLayer;
+	private BiConsumer<Dimension, Dimension> changeDimension;
 
 	@CalledOnlyBy(AmidstThread.EDT)
 	public LayersMenu(JMenu menu, AmidstSettings settings) {
 		this.menu = menu;
 		this.settings = settings;
-		this.dimensionSetting = settings.dimension
-				.withListener((oldValue, newValue) -> this.createMenu(newValue));
+		this.dimensionSetting = settings.dimension.withListener((previous, next) -> {
+			changeDimension.accept(previous, next);
+			createMenu(next);
+		});
 	}
 
 	@CalledOnlyBy(AmidstThread.EDT)
-	public void init(ViewerFacade viewerFacade) {
-		this.viewerFacade = viewerFacade;
-		if (viewerFacade != null) {
-			createMenu(dimensionSetting.get());
-		} else {
+	public void init(ViewerFacade viewer) {
+		if (viewer == null) {
 			disable();
-		}
-	}
-
-	@CalledOnlyBy(AmidstThread.EDT)
-	private void createMenu(Dimension selectedDimension) {
-		menu.removeAll();
-		overworldMenuItems.clear();
-		endMenuItems.clear();
-		createDimensionLayers(selectedDimension);
-		menu.setEnabled(true);
-	}
-
-	@CalledOnlyBy(AmidstThread.EDT)
-	private void createDimensionLayers(Dimension dimension) {
-		if (viewerFacade.hasLayer(LayerIds.END_ISLANDS)) {
-			createAllDimensions();
-			menu.addSeparator();
-			createOverworldAndEndLayers(dimension);
-		} else if (!dimension.equals(Dimension.OVERWORLD)) {
-			dimensionSetting.set(Dimension.OVERWORLD);
 		} else {
-			createAllDimensions();
+			init(viewer::hasLayer, viewer::changeDimension);
+		}
+	}
+
+	void init(IntPredicate hasLayer, BiConsumer<Dimension, Dimension> changeDimension) {
+		this.hasLayer = hasLayer;
+		this.changeDimension = changeDimension;
+		Dimension selected = dimensionSetting.get();
+		if ((selected == Dimension.NETHER && !hasLayer.test(LayerIds.NETHER_BIOMES))
+				|| (selected == Dimension.END && !hasLayer.test(LayerIds.END_ISLANDS))) {
+			settings.dimension.set(Dimension.OVERWORLD);
+		}
+		createMenu(dimensionSetting.get());
+	}
+
+	private void createMenu(Dimension dimension) {
+		menu.removeAll();
+		menu.setEnabled(true);
+		Menus.checkbox(menu, settings.showGrid, "Grid", getIcon("grid.png"), MenuShortcuts.SHOW_GRID);
+		if (dimension != Dimension.NETHER) {
+			Menus.checkbox(menu, settings.showPlayers, "Player Icons", getIcon("player.png"), MenuShortcuts.SHOW_PLAYERS);
+		}
+		if (hasLayer.test(LayerIds.END_ISLANDS)) {
 			menu.addSeparator();
-			createOverworldLayers(dimension);
+			ButtonGroup group = new ButtonGroup();
+			Menus.radio(menu, dimensionSetting, group, Dimension.OVERWORLD, MenuShortcuts.DISPLAY_DIMENSION_OVERWORLD);
+			Menus.radio(menu, dimensionSetting, group, Dimension.END, MenuShortcuts.DISPLAY_DIMENSION_END);
+			if (hasLayer.test(LayerIds.NETHER_BIOMES)) {
+				Menus.radio(menu, dimensionSetting, group, Dimension.NETHER, MenuShortcuts.DISPLAY_DIMENSION_NETHER);
+			}
 		}
-	}
-
-	@CalledOnlyBy(AmidstThread.EDT)
-	private void createOverworldAndEndLayers(Dimension dimension) {
-		// @formatter:off
-		ButtonGroup group = new ButtonGroup();
-		Menus.radio(   menu, dimensionSetting, group,     Dimension.OVERWORLD,                                      MenuShortcuts.DISPLAY_DIMENSION_OVERWORLD);
-		createOverworldLayers(dimension);
 		menu.addSeparator();
-		Menus.radio(   menu, dimensionSetting, group,     Dimension.END,                                            MenuShortcuts.DISPLAY_DIMENSION_END);
-		endLayer(      settings.showEndCities,            "End City Icons",         getIcon("end_city.png"),        MenuShortcuts.SHOW_END_CITIES, dimension, LayerIds.END_CITY);
-		// @formatter:on
-	}
-
-	@CalledOnlyBy(AmidstThread.EDT)
-	private void createOverworldLayers(Dimension dimension) {
-		// @formatter:off
-		overworldLayer(settings.showSlimeChunks,          "Slime Chunks",           getIcon("slime.png"),           MenuShortcuts.SHOW_SLIME_CHUNKS,      dimension, LayerIds.SLIME);
-		overworldLayer(settings.showSpawn,                "Spawn Location Icon",    getIcon("spawn.png"),           MenuShortcuts.SHOW_WORLD_SPAWN,       dimension, LayerIds.SPAWN);
-		overworldLayer(settings.showStrongholds,          "Stronghold Icons",       getIcon("stronghold.png"),      MenuShortcuts.SHOW_STRONGHOLDS,       dimension, LayerIds.STRONGHOLD);
-		overworldLayer(settings.showVillages,             "Village/Outpost Icons",  getIcon("village.png"),         MenuShortcuts.SHOW_VILLAGES,          dimension, LayerIds.VILLAGE);
-		overworldLayer(settings.showTemples,              "Temple/Witch Hut Icons", getIcon("desert.png"),          MenuShortcuts.SHOW_TEMPLES,           dimension, LayerIds.TEMPLE);
-		overworldLayer(settings.showMineshafts,           "Mineshaft Icons",        getIcon("mineshaft.png"),       MenuShortcuts.SHOW_MINESHAFTS,        dimension, LayerIds.MINESHAFT);
-		overworldLayer(settings.showOceanMonuments,       "Ocean Monument Icons",   getIcon("ocean_monument.png"),  MenuShortcuts.SHOW_OCEAN_MONUMENTS,   dimension, LayerIds.OCEAN_MONUMENT);
-		overworldLayer(settings.showWoodlandMansions,     "Woodland Mansion Icons", getIcon("woodland_mansion.png"),MenuShortcuts.SHOW_WOODLAND_MANSIONS, dimension, LayerIds.WOODLAND_MANSION);
-		overworldLayer(settings.showOceanFeatures,        "Ocean Features Icons",   getIcon("shipwreck.png"),       MenuShortcuts.SHOW_OCEAN_FEATURES,    dimension, LayerIds.OCEAN_FEATURES);
-		overworldLayer(settings.showNetherFortresses,     "Nether Features Icons",  getIcon("nether_fortress.png"), MenuShortcuts.SHOW_NETHER_FEATURES,   dimension, LayerIds.NETHER_FEATURES);
-		overworldLayer(settings.showBastionRemnants,      "Bastion Remnant Icons",  getIcon("bastion_remnant.png"), null,                                 dimension, LayerIds.BASTION_REMNANTS);
-		overworldLayer(settings.showRuinedPortals,        "Ruined Portal Icons",    getIcon("ruined_portal.png"),   null,                                 dimension, LayerIds.RUINED_PORTALS);
-		overworldLayer(settings.showAncientCities,        "Ancient City Icons",     getIcon("ancient_city.png"),    null,                                 dimension, LayerIds.ANCIENT_CITIES);
-		overworldLayer(settings.showTrialChambers,        "Trial Chambers Icons",   getIcon("trial_chambers.png"),  null,                                 dimension, LayerIds.TRIAL_CHAMBERS);
-		overworldLayer(settings.showTrailRuins,           "Trail Ruins Icons",      getIcon("trail_ruins.png"),     null,                                 dimension, LayerIds.TRAIL_RUINS);
-		overworldLayer(settings.showAbandonedCamps,       "Abandoned Camp Icons",   getIcon("abandoned_camp.png"),  null,                                 dimension, LayerIds.ABANDONED_CAMPS);
-		// @formatter:on
-	}
-
-	@CalledOnlyBy(AmidstThread.EDT)
-	private void createAllDimensions() {
-		// @formatter:off
-		Menus.checkbox(menu, settings.showGrid,           "Grid",                   getIcon("grid.png"),            MenuShortcuts.SHOW_GRID);
-		Menus.checkbox(menu, settings.showPlayers,        "Player Icons",           getIcon("player.png"),          MenuShortcuts.SHOW_PLAYERS);
-		// @formatter:on
-	}
-
-	@CalledOnlyBy(AmidstThread.EDT)
-	public void overworldLayer(
-			Setting<Boolean> setting,
-			String text,
-			ImageIcon icon,
-			MenuShortcut menuShortcut,
-			Dimension dimension,
-			int layerId) {
-		if (isOnlyForNewerVersions(layerId) && !viewerFacade.hasLayer(layerId)) {
-			// The structures since 1.18 are only listed for the versions that have them
-			return;
+		switch (dimension) {
+		case OVERWORLD:
+			createOverworldLayers();
+			break;
+		case NETHER:
+			layer(LayerIds.NETHER_FOSSILS, settings.showNetherFossils, "Nether Fossil Icons", getIcon("nether_fossil.png"), MenuShortcuts.SHOW_NETHER_FOSSILS);
+			layer(LayerIds.NETHER_FORTRESSES, settings.showNetherFortresses, "Nether Fortress Icons", getIcon("nether_fortress.png"), MenuShortcuts.SHOW_NETHER_FEATURES);
+			layer(LayerIds.NETHER_BASTIONS, settings.showBastionRemnants, "Bastion Remnant Icons", getIcon("bastion_remnant.png"), MenuShortcuts.SHOW_BASTION_REMNANTS);
+			layer(LayerIds.NETHER_PORTALS, settings.showRuinedPortals, "Ruined Portal Icons", getIcon("ruined_portal.png"), MenuShortcuts.SHOW_RUINED_PORTALS);
+			break;
+		case END:
+			layer(LayerIds.END_CITY, settings.showEndCities, "End City Icons", getIcon("end_city.png"), MenuShortcuts.SHOW_END_CITIES);
+			break;
 		}
-		overworldMenuItems.add(createLayer(setting, text, icon, menuShortcut, dimension, layerId));
 	}
 
-	private static boolean isOnlyForNewerVersions(int layerId) {
-		return layerId >= LayerIds.RUINED_PORTALS;
+	private void createOverworldLayers() {
+		layer(LayerIds.SLIME, settings.showSlimeChunks, "Slime Chunks", getIcon("slime.png"), MenuShortcuts.SHOW_SLIME_CHUNKS);
+		layer(LayerIds.SPAWN, settings.showSpawn, "Spawn Location Icon", getIcon("spawn.png"), MenuShortcuts.SHOW_WORLD_SPAWN);
+		layer(LayerIds.STRONGHOLD, settings.showStrongholds, "Stronghold Icons", getIcon("stronghold.png"), MenuShortcuts.SHOW_STRONGHOLDS);
+		layer(LayerIds.VILLAGE, settings.showVillages, "Village/Outpost Icons", getIcon("village.png"), MenuShortcuts.SHOW_VILLAGES);
+		layer(LayerIds.TEMPLE, settings.showTemples, "Temple/Witch Hut Icons", getIcon("desert.png"), MenuShortcuts.SHOW_TEMPLES);
+		layer(LayerIds.MINESHAFT, settings.showMineshafts, "Mineshaft Icons", getIcon("mineshaft.png"), MenuShortcuts.SHOW_MINESHAFTS);
+		layer(LayerIds.OCEAN_MONUMENT, settings.showOceanMonuments, "Ocean Monument Icons", getIcon("ocean_monument.png"), MenuShortcuts.SHOW_OCEAN_MONUMENTS);
+		layer(LayerIds.WOODLAND_MANSION, settings.showWoodlandMansions, "Woodland Mansion Icons", getIcon("woodland_mansion.png"), MenuShortcuts.SHOW_WOODLAND_MANSIONS);
+		layer(LayerIds.OCEAN_FEATURES, settings.showOceanFeatures, "Ocean Features Icons", getIcon("shipwreck.png"), MenuShortcuts.SHOW_OCEAN_FEATURES);
+		layer(LayerIds.NETHER_FEATURES, settings.showNetherFortresses, "Nether Features Icons", getIcon("nether_fortress.png"), MenuShortcuts.SHOW_NETHER_FEATURES);
+		layer(LayerIds.BASTION_REMNANTS, settings.showBastionRemnants, "Bastion Remnant Icons", getIcon("bastion_remnant.png"), MenuShortcuts.SHOW_BASTION_REMNANTS);
+		layer(LayerIds.RUINED_PORTALS, settings.showRuinedPortals, "Ruined Portal Icons", getIcon("ruined_portal.png"), MenuShortcuts.SHOW_RUINED_PORTALS);
+		layer(LayerIds.ANCIENT_CITIES, settings.showAncientCities, "Ancient City Icons", getIcon("ancient_city.png"), MenuShortcuts.SHOW_ANCIENT_CITIES);
+		layer(LayerIds.TRIAL_CHAMBERS, settings.showTrialChambers, "Trial Chambers Icons", getIcon("trial_chambers.png"), MenuShortcuts.SHOW_TRIAL_CHAMBERS);
+		layer(LayerIds.TRAIL_RUINS, settings.showTrailRuins, "Trail Ruins Icons", getIcon("trail_ruins.png"), MenuShortcuts.SHOW_TRAIL_RUINS);
+		layer(LayerIds.ABANDONED_CAMPS, settings.showAbandonedCamps, "Abandoned Camp Icons", getIcon("abandoned_camp.png"), MenuShortcuts.SHOW_ABANDONED_CAMPS);
 	}
 
-	@CalledOnlyBy(AmidstThread.EDT)
-	public void endLayer(
-			Setting<Boolean> setting,
-			String text,
-			ImageIcon icon,
-			MenuShortcut menuShortcut,
-			Dimension dimension,
-			int layerId) {
-		endMenuItems.add(createLayer(setting, text, icon, menuShortcut, dimension, layerId));
-	}
-
-	@CalledOnlyBy(AmidstThread.EDT)
-	private JCheckBoxMenuItem createLayer(
-			Setting<Boolean> setting,
-			String text,
-			ImageIcon icon,
-			MenuShortcut menuShortcut,
-			Dimension dimension,
-			int layerId) {
-		if (menuShortcut == null) {
-			return Menus.checkbox(menu, setting, text, icon);
+	private void layer(int id, Setting<Boolean> setting, String label, ImageIcon icon, MenuShortcut shortcut) {
+		if (hasLayer.test(id)) {
+			Menus.checkbox(menu, setting, label, icon, shortcut);
 		}
-		return Menus.checkbox(menu, setting, text, icon, menuShortcut);
 	}
 
 	@CalledOnlyBy(AmidstThread.EDT)
 	public void disable() {
-		this.viewerFacade = null;
+		hasLayer = null;
+		changeDimension = null;
+		menu.removeAll();
 		menu.setEnabled(false);
 	}
 

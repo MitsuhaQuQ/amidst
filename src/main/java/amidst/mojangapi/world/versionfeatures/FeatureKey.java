@@ -6,6 +6,7 @@ import java.util.function.Predicate;
 
 import amidst.documentation.Immutable;
 import amidst.mojangapi.world.WorldOptions;
+import amidst.mojangapi.world.NetherMap;
 import amidst.mojangapi.world.biome.BiomeList;
 import amidst.mojangapi.world.icon.producer.CachedWorldIconProducer;
 import amidst.mojangapi.world.icon.producer.VillageProducer;
@@ -18,6 +19,9 @@ import amidst.mojangapi.world.oracle.WorldSpawnOracle;
 
 @Immutable
 public class FeatureKey<T> {
+
+	public static final FeatureKey<Optional<NetherMap>> NETHER_MAP = make();
+	public static final FeatureKey<Optional<BiomeDataOracle>> END_BIOME_DATA_ORACLE = make();
 
 	// @formatter:off
 	public static final FeatureKey<WorldOptions>     WORLD_OPTIONS                        = make();

@@ -53,8 +53,8 @@ public class ModernBiomesTest {
 		Assert.assertEquals(DefaultWorldIconTypes.RUINED_PORTAL, ModernStructures.iconOf("minecraft:ruined_portal_nether"));
 		Assert.assertEquals(DefaultWorldIconTypes.ABANDONED_CAMP, ModernStructures.iconOf("minecraft:abandoned_camp_forest"));
 		Assert.assertEquals(DefaultWorldIconTypes.TRIAL_CHAMBERS, ModernStructures.iconOf("minecraft:trial_chambers"));
-		// Amidst finds end cities with its own code
-		Assert.assertNull(ModernStructures.iconOf("minecraft:end_city"));
+		Assert.assertEquals(DefaultWorldIconTypes.END_CITY, ModernStructures.iconOf("minecraft:end_city"));
+		Assert.assertEquals(DefaultWorldIconTypes.END_CITY, ModernStructures.iconOf("minecraft:endcity"));
 		Assert.assertNull(ModernStructures.iconOf("othermod:village_plains"));
 	}
 }

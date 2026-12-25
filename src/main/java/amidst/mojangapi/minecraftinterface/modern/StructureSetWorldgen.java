@@ -172,7 +172,7 @@ class StructureSetWorldgen extends WorldgenApi {
 			stemOf = name -> mc.call(dimensions, "get", mc.get(LEVEL_STEM, name));
 		}
 		Map<String, Stem> result = new HashMap<>();
-		for (String name : new String[] { OVERWORLD, NETHER }) {
+		for (String name : new String[] { OVERWORLD, NETHER, END }) {
 			Object stem = stemOf.apply(name);
 			if (stem != null) {
 				result.put(name, stemOf(stem));

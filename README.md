@@ -31,7 +31,30 @@ Amidst **can**:
   * buried treasures
   * nether fortresses
   * end cities
-  * since Minecraft 1.18 also bastion remnants, nether fossils, ruined portals, ancient cities, trail ruins, trial chambers and abandoned camps, each on a layer of its own (nether fossils go with the nether fortresses), as far as the version has them
+  * since Minecraft 1.18 also bastion remnants, nether fossils, ruined portals, ancient cities, trail ruins, trial chambers and abandoned camps, each on a layer of its own (on the Overworld overlay, nether fossils share the nether fortress switch), as far as the version has them
+
+### Maps and shortcuts
+
+In Minecraft 1.18 and later, choose **Layers → Nether** to see biomes sampled at Y = 64 and structures in Nether blocks. Switching between the Overworld and Nether converts the map center at 8:1. The Overworld overlay remains available. On the Nether map, fossils have a separate switch and start hidden. Biome export and the cursor use the active dimension on these versions.
+
+For these versions, Minecraft checks whether each End city can generate. Its marker uses the structure start reported by `/locate`. The island outlines are approximate. Older versions still show likely and possible cities.
+
+Only layers available on the active map have shortcuts. On macOS, substitute Command for Ctrl.
+
+| Shortcut | Action |
+| --- | --- |
+| Ctrl+Shift+1 / 2 / 3 | Overworld / End / Nether |
+| Ctrl+1 | Slime chunks in the Overworld, End cities in the End |
+| Ctrl+2 / 3 / 4 | Spawn / strongholds / villages and outposts |
+| Ctrl+5 / 6 / 7 | Temples and witch huts / mineshafts / ocean monuments |
+| Ctrl+8 / 9 | Woodland mansions / ocean features |
+| Ctrl+0 | Nether fortresses on the Nether map, fortresses and fossils on the Overworld overlay |
+| Ctrl+Shift+4 / 5 | Bastion remnants / ruined portals |
+| Ctrl+Shift+6 / 7 / 8 / 9 | Ancient cities / trial chambers / trail ruins / abandoned camps |
+| Ctrl+Shift+F | Nether fossils on the Nether map |
+| Ctrl+G / Ctrl+P | Grid / player icons where available |
+| Ctrl+Shift+C | Go to coordinates on the current map |
+| Ctrl+X | Export biomes |
 
 ### Minecraft 1.18 and later
 

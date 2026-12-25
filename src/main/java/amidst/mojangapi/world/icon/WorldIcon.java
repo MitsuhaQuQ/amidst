@@ -4,7 +4,6 @@ import amidst.documentation.Immutable;
 import amidst.documentation.NotNull;
 import amidst.mojangapi.world.Dimension;
 import amidst.mojangapi.world.coordinates.CoordinatesInWorld;
-import amidst.mojangapi.world.coordinates.Resolution;
 
 @Immutable
 public class WorldIcon {
@@ -13,6 +12,7 @@ public class WorldIcon {
 	private final WorldIconImage image;
 	private final Dimension dimension;
 	private final boolean displayDimension;
+	private final boolean projected;
 
 	public WorldIcon(
 			CoordinatesInWorld coordinates,
@@ -20,6 +20,12 @@ public class WorldIcon {
 			WorldIconImage image,
 			Dimension dimension,
 			boolean displayDimension) {
+		this(coordinates, name, image, dimension, displayDimension, dimension == Dimension.NETHER);
+	}
+
+	public WorldIcon(CoordinatesInWorld coordinates, String name, WorldIconImage image,
+			Dimension dimension, boolean displayDimension, boolean projected) {
+		this.projected = projected;
 		this.coordinates = coordinates;
 		this.name = name;
 		this.image = image;
@@ -51,7 +57,7 @@ public class WorldIcon {
 
 	@NotNull
 	public String toString(boolean multiline) {
-		if (dimension.getResolution() != Resolution.WORLD) {
+		if (projected) {
 			if (multiline) {
 				// @formatter:off
 				return name

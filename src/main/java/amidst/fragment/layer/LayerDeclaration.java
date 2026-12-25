@@ -65,6 +65,10 @@ public class LayerDeclaration {
 
 	@CalledByAny
 	private boolean isMatchingDimension(Dimension dimension) {
+		if (dimension == Dimension.NETHER && layerId == LayerIds.PLAYER) {
+			// Saved player icons use Overworld coordinates.
+			return false;
+		}
 		return this.dimension == null || this.dimension.equals(dimension);
 	}
 

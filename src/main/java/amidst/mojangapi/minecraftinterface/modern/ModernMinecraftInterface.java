@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
@@ -22,6 +23,7 @@ import amidst.mojangapi.minecraftinterface.modern.WorldgenApi.Resolver;
 import amidst.mojangapi.minecraftinterface.modern.WorldgenApi.Stem;
 import amidst.fragment.layer.LayerIds;
 import amidst.mojangapi.world.Dimension;
+import amidst.mojangapi.world.NetherMap;
 import amidst.mojangapi.world.WorldOptions;
 import amidst.mojangapi.world.WorldType;
 import amidst.mojangapi.world.biome.BiomeList;
@@ -45,7 +47,7 @@ import amidst.util.ArrayCache;
  */
 @ThreadSafe
 public class ModernMinecraftInterface implements MinecraftInterface {
-	private static final Set<Dimension> SUPPORTED_DIMENSIONS = Collections.unmodifiableSet(EnumSet.of(Dimension.OVERWORLD, Dimension.NETHER));
+	private static final Set<Dimension> SUPPORTED_DIMENSIONS = Collections.unmodifiableSet(EnumSet.of(Dimension.OVERWORLD, Dimension.NETHER, Dimension.END));
 	/**
 	 * Biomes are sampled at the top of the world. Up there, the climate picks
 	 * the same biome as at the surface, but never one of the cave biomes.
@@ -184,11 +186,18 @@ public class ModernMinecraftInterface implements MinecraftInterface {
 		// The ruined portals of both dimensions share a layer
 		features.withOverride(FeatureKey.RUINED_PORTAL_PRODUCER, new MultiProducer<>(
 				overworldStructures(overworld, DefaultWorldIconTypes.RUINED_PORTAL),
-				new ModernStructures.Producer(nether, Dimension.NETHER, DefaultWorldIconTypes.RUINED_PORTAL)));
+				new ModernStructures.Producer<>(nether, Dimension.NETHER, DefaultWorldIconTypes.RUINED_PORTAL)));
 		features.withOverride(FeatureKey.NETHER_FORTRESS_PRODUCER,
-				new ModernStructures.Producer(nether, Dimension.NETHER, DefaultWorldIconTypes.NETHER_FORTRESS, DefaultWorldIconTypes.NETHER_FOSSIL));
+				new ModernStructures.Producer<>(nether, Dimension.NETHER, DefaultWorldIconTypes.NETHER_FORTRESS, DefaultWorldIconTypes.NETHER_FOSSIL));
 		features.withOverride(FeatureKey.BASTION_REMNANT_PRODUCER,
-				new ModernStructures.Producer(nether, Dimension.NETHER, DefaultWorldIconTypes.BASTION_REMNANT));
+				new ModernStructures.Producer<>(nether, Dimension.NETHER, DefaultWorldIconTypes.BASTION_REMNANT));
+		features.withOverride(FeatureKey.END_CITY_PRODUCER,
+				new ModernStructures.Producer<>(world.end, Dimension.END, DefaultWorldIconTypes.END_CITY));
+		features.withOverride(FeatureKey.NETHER_MAP, Optional.of(new NetherMap(
+				ModernStructures.Producer.netherMap(nether, DefaultWorldIconTypes.NETHER_FORTRESS),
+				ModernStructures.Producer.netherMap(nether, DefaultWorldIconTypes.BASTION_REMNANT),
+				ModernStructures.Producer.netherMap(nether, DefaultWorldIconTypes.RUINED_PORTAL),
+				ModernStructures.Producer.netherMap(nether, DefaultWorldIconTypes.NETHER_FOSSIL))));
 		features.withOverride(FeatureKey.LAYER_FILTER, layerId -> hasStructuresOf(layerId, overworld, nether));
 	}
 
@@ -208,6 +217,11 @@ public class ModernMinecraftInterface implements MinecraftInterface {
 			return overworld.hasStructures(DefaultWorldIconTypes.TRAIL_RUINS);
 		case LayerIds.ABANDONED_CAMPS:
 			return overworld.hasStructures(DefaultWorldIconTypes.ABANDONED_CAMP);
+		case LayerIds.NETHER_FOSSILS:
+			return nether.hasStructures(DefaultWorldIconTypes.NETHER_FOSSIL);
+		case LayerIds.NETHER_PORTALS:
+			return nether.hasStructures(DefaultWorldIconTypes.RUINED_PORTAL);
+		case LayerIds.NETHER_BASTIONS:
 		case LayerIds.BASTION_REMNANTS:
 			return nether.hasStructures(DefaultWorldIconTypes.BASTION_REMNANT);
 		default:
@@ -215,8 +229,8 @@ public class ModernMinecraftInterface implements MinecraftInterface {
 		}
 	}
 
-	private static ModernStructures.Producer overworldStructures(ModernDimension overworld, DefaultWorldIconTypes... types) {
-		return new ModernStructures.Producer(overworld, Dimension.OVERWORLD, types);
+	private static ModernStructures.Producer<Void> overworldStructures(ModernDimension overworld, DefaultWorldIconTypes... types) {
+		return new ModernStructures.Producer<>(overworld, Dimension.OVERWORLD, types);
 	}
 
 	/**
@@ -228,6 +242,7 @@ public class ModernMinecraftInterface implements MinecraftInterface {
 		private final WorldType worldType;
 		private final ModernDimension overworld;
 		private final ModernDimension nether;
+		private final ModernDimension end;
 		private final long biomeZoomSeed;
 
 		private World(long seed, WorldType worldType) {
@@ -236,6 +251,7 @@ public class ModernMinecraftInterface implements MinecraftInterface {
 			Map<String, Stem> stems = api.createStems(registryAccess, worldType, seed);
 			this.overworld = createDimension(stems, WorldgenApi.OVERWORLD);
 			this.nether = createDimension(stems, WorldgenApi.NETHER);
+			this.end = createDimension(stems, WorldgenApi.END);
 			this.biomeZoomSeed = (Long) mc.callStatic(WorldgenApi.BIOME_MANAGER, "obfuscateSeed", seed);
 		}
 
@@ -253,12 +269,17 @@ public class ModernMinecraftInterface implements MinecraftInterface {
 		private final NoiseBiomes overworldBlocks;
 		private final NoiseBiomes netherQuarter;
 		private final NoiseBiomes netherBlocks;
+		private final NoiseBiomes endQuarter;
+		private final NoiseBiomes endBlocks;
 
 		private WorldAccessor(World world) {
 			Resolver overworld = world.overworld.createQuarterBiomes();
 			Resolver nether = world.nether.createQuarterBiomes();
 			this.overworldQuarter = overworld.biomes;
 			this.overworldBlocks = world.overworld.createBlockBiomes(overworld, world.biomeZoomSeed);
+			Resolver end = world.end.createQuarterBiomes();
+			this.endQuarter = end.biomes;
+			this.endBlocks = world.end.createBlockBiomes(end, world.biomeZoomSeed);
 			this.netherQuarter = nether.biomes;
 			this.netherBlocks = world.nether.createBlockBiomes(nether, world.biomeZoomSeed);
 		}
@@ -275,6 +296,10 @@ public class ModernMinecraftInterface implements MinecraftInterface {
 			case OVERWORLD:
 				biomes = useQuarterResolution ? overworldQuarter : overworldBlocks;
 				biomeY = OVERWORLD_BIOME_Y;
+				break;
+			case END:
+				biomes = useQuarterResolution ? endQuarter : endBlocks;
+				biomeY = 64;
 				break;
 			case NETHER:
 				biomes = useQuarterResolution ? netherQuarter : netherBlocks;

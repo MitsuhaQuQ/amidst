@@ -113,6 +113,13 @@ public enum DefaultVersionFeatures {
 					getBiomeOracleConfig(features)
 				))
 			)
+			.with(FeatureKey.NETHER_MAP, VersionFeature.constant(Optional.empty()))
+			.with(FeatureKey.END_BIOME_DATA_ORACLE, VersionFeature.fixed(features -> {
+				MinecraftInterface.WorldAccessor accessor = features.get(WORLD_ACCESSOR);
+				return accessor.supportedDimensions().contains(Dimension.END)
+						? Optional.of(new BiomeDataOracle(accessor, Dimension.END, features.get(FeatureKey.BIOME_LIST), getBiomeOracleConfig(features)))
+						: Optional.empty();
+			}))
 			.with(FeatureKey.NETHER_BIOME_DATA_ORACLE, VersionFeature.fixed(features -> {
 				MinecraftInterface.WorldAccessor worldAccessor = features.get(WORLD_ACCESSOR);
 				if (worldAccessor.supportedDimensions().contains(Dimension.NETHER)) {
@@ -181,8 +188,14 @@ public enum DefaultVersionFeatures {
 					LayerIds.ANCIENT_CITIES,
 					LayerIds.TRIAL_CHAMBERS,
 					LayerIds.TRAIL_RUINS,
-					LayerIds.ABANDONED_CAMPS
+					LayerIds.ABANDONED_CAMPS,
+					LayerIds.NETHER_BIOMES,
+					LayerIds.NETHER_FORTRESSES,
+					LayerIds.NETHER_BASTIONS,
+					LayerIds.NETHER_PORTALS,
+					LayerIds.NETHER_FOSSILS
 				).construct().andThenFixed((features, layers) -> layers.stream()
+						.filter(id -> id < LayerIds.NETHER_BIOMES || features.get(FeatureKey.NETHER_MAP).isPresent())
 						.filter(features.get(FeatureKey.LAYER_FILTER))
 						.collect(Collectors.toList())))
 			.with(FeatureKey.LAYER_FILTER, VersionFeature.constant(layerId -> true))

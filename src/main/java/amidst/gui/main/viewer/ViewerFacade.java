@@ -21,6 +21,7 @@ import amidst.mojangapi.world.coordinates.CoordinatesInWorld;
 import amidst.mojangapi.world.icon.WorldIcon;
 import amidst.mojangapi.world.player.MovablePlayerList;
 import amidst.threading.WorkerExecutor;
+import amidst.settings.Setting;
 
 import java.awt.Component;
 import java.awt.Point;
@@ -43,6 +44,7 @@ public class ViewerFacade {
 	private final FragmentGraphToScreenTranslator translator;
 	private final Zoom zoom;
 	private final Viewer viewer;
+	private final Setting<Dimension> dimension;
 	private final LayerReloader layerReloader;
 	private final WorldIconSelection worldIconSelection;
 	private final LayerManager layerManager;
@@ -63,6 +65,7 @@ public class ViewerFacade {
 			BiomeSelection biomeSelection,
 			Actions actions) {
 		this.world = world;
+		this.dimension = settings.dimension;
 		this.fragmentManager = fragmentManager;
 		this.zoom = zoom;
 		this.workerExecutor = workerExecutor;
@@ -86,10 +89,10 @@ public class ViewerFacade {
 		List<Widget> widgets = Arrays.asList(
 				new FpsWidget(Widget.CornerAnchorPoint.BOTTOM_LEFT, new FramerateTimer(2), settings.showFPS),
 				new ScaleWidget(Widget.CornerAnchorPoint.BOTTOM_CENTER, zoom, settings.showScale),
-				new SeedAndWorldTypeWidget(Widget.CornerAnchorPoint.TOP_LEFT, worldOptions.getWorldSeed(), worldOptions.getWorldType()),
+				new SeedAndWorldTypeWidget(Widget.CornerAnchorPoint.TOP_LEFT, worldOptions.getWorldSeed(), worldOptions.getWorldType(), dimension),
 				new SelectedIconWidget(Widget.CornerAnchorPoint.TOP_LEFT, worldIconSelection),
 				debugWidget,
-				new CursorInformationWidget(Widget.CornerAnchorPoint.TOP_RIGHT, graph, translator, settings.dimension, world.getBiomeList()),
+				new CursorInformationWidget(Widget.CornerAnchorPoint.TOP_RIGHT, graph, translator, settings.dimension, world.getBiomeList(), world.getEndBiomeDataOracle().isPresent()),
 				biomeToggleWidget,
 				new BiomeExporterProgressWidget(Widget.CornerAnchorPoint.BOTTOM_RIGHT, progressEntryHolder::get, -20, settings.showDebug, debugWidget, biomeToggleWidget.getWidth()),
 				biomeWidget
@@ -144,13 +147,30 @@ public class ViewerFacade {
 	}
 
 	@CalledOnlyBy(AmidstThread.EDT)
+	public void changeDimension(Dimension previous, Dimension next) {
+		worldIconSelection.clear();
+		if (previous == next || translator.getWidth() == 0 || translator.getHeight() == 0) {
+			return;
+		}
+		CoordinatesInWorld center = translator.screenToWorld(
+				new Point((int) translator.getWidth() / 2, (int) translator.getHeight() / 2));
+		centerOn(convertCenter(center, previous, next));
+	}
+
+	static CoordinatesInWorld convertCenter(CoordinatesInWorld center, Dimension previous, Dimension next) {
+		long x = previous.getResolution().convertFromThisToWorld(center.getX());
+		long z = previous.getResolution().convertFromThisToWorld(center.getY());
+		return CoordinatesInWorld.from(next.getResolution().convertFromWorldToThis(x), next.getResolution().convertFromWorldToThis(z));
+	}
+
+	@CalledOnlyBy(AmidstThread.EDT)
 	public void centerOn(CoordinatesInWorld coordinates) {
 		translator.centerOn(coordinates);
 	}
 
 	@CalledOnlyBy(AmidstThread.EDT)
 	public void centerOn(WorldIcon worldIcon) {
-		translator.centerOn(worldIcon.getCoordinates());
+		translator.centerOn(convertCenter(worldIcon.getCoordinates(), Dimension.OVERWORLD, dimension.get()));
 		worldIconSelection.select(worldIcon);
 	}
 
@@ -211,6 +231,11 @@ public class ViewerFacade {
 	}
 
 	@CalledOnlyBy(AmidstThread.EDT)
+	public boolean isNetherMap() {
+		return dimension.get() == Dimension.NETHER;
+	}
+
+	@CalledOnlyBy(AmidstThread.EDT)
 	public boolean canSavePlayerLocations() {
 		return world.getMovablePlayerList().canSave();
 	}
@@ -232,7 +257,7 @@ public class ViewerFacade {
 
 	@CalledOnlyBy(AmidstThread.EDT)
 	public void openExportDialog() {
-		biomeExporterDialog.createAndShow(world, translator, progressEntryHolder::set);
+		biomeExporterDialog.createAndShow(world, dimension.get(), translator, progressEntryHolder::set);
 	}
 
 	public boolean isFullyLoaded() {

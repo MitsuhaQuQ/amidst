@@ -1,5 +1,6 @@
 package amidst.fragment.layer;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -108,6 +109,11 @@ public class LayerBuilder {
 		declare(settings, declarations, enabledLayers, LayerIds.TRAIL_RUINS,     Dimension.OVERWORLD, false, settings.showTrailRuins);
 		declare(settings, declarations, enabledLayers, LayerIds.ABANDONED_CAMPS, Dimension.OVERWORLD, false, settings.showAbandonedCamps);
 		// @formatter:on
+		declare(settings, declarations, enabledLayers, LayerIds.NETHER_BIOMES, Dimension.NETHER, false, Setting.createImmutable(true));
+		declare(settings, declarations, enabledLayers, LayerIds.NETHER_FOSSILS, Dimension.NETHER, false, settings.showNetherFossils);
+		declare(settings, declarations, enabledLayers, LayerIds.NETHER_FORTRESSES, Dimension.NETHER, false, settings.showNetherFortresses);
+		declare(settings, declarations, enabledLayers, LayerIds.NETHER_BASTIONS, Dimension.NETHER, false, settings.showBastionRemnants);
+		declare(settings, declarations, enabledLayers, LayerIds.NETHER_PORTALS, Dimension.NETHER, false, settings.showRuinedPortals);
 		return Collections.unmodifiableList(Arrays.asList(declarations));
 	}
 
@@ -136,7 +142,17 @@ public class LayerBuilder {
 			BiomeSelection biomeSelection,
 			AmidstSettings settings) {
 		// @formatter:off
-		return Collections.unmodifiableList(Arrays.asList(
+		List<FragmentLoader> loaders = new ArrayList<>();
+		world.getNetherMap().ifPresent(map -> {
+			loaders.add(new BiomeDataLoader(declarations.get(LayerIds.NETHER_BIOMES), world.getNetherBiomeDataOracle().orElseThrow()));
+			loaders.add(new WorldIconLoader<>(declarations.get(LayerIds.NETHER_FOSSILS), map.fossils()));
+			loaders.add(new WorldIconLoader<>(declarations.get(LayerIds.NETHER_FORTRESSES), map.fortresses()));
+			loaders.add(new WorldIconLoader<>(declarations.get(LayerIds.NETHER_BASTIONS), map.bastions()));
+			loaders.add(new WorldIconLoader<>(declarations.get(LayerIds.NETHER_PORTALS), map.portals()));
+		});
+		world.getEndBiomeDataOracle().ifPresent(oracle ->
+				loaders.add(new BiomeDataLoader(declarations.get(LayerIds.END_ISLANDS), oracle)));
+		Collections.addAll(loaders,
 				new AlphaInitializer( declarations.get(LayerIds.ALPHA),           settings.fragmentFading),
 				new BiomeDataLoader(  declarations.get(LayerIds.BIOME_DATA),      world.getOverworldBiomeDataOracle()),
 				new EndIslandsLoader( declarations.get(LayerIds.END_ISLANDS),     world.getEndIslandOracle()),
@@ -159,7 +175,8 @@ public class LayerBuilder {
 				new WorldIconLoader<>(declarations.get(LayerIds.TRAIL_RUINS),     world.getTrailRuinsProducer()),
 				new WorldIconLoader<>(declarations.get(LayerIds.ABANDONED_CAMPS), world.getAbandonedCampProducer()),
 				new WorldIconLoader<>(declarations.get(LayerIds.END_CITY),        world.getEndCityProducer(), Fragment::getEndIslands)
-		));
+		);
+		return Collections.unmodifiableList(loaders);
 		// @formatter:on
 	}
 
@@ -194,6 +211,10 @@ public class LayerBuilder {
 				new WorldIconDrawer(declarations.get(LayerIds.TRIAL_CHAMBERS),  zoom, worldIconSelection, settings.useHybridScaling),
 				new WorldIconDrawer(declarations.get(LayerIds.TRAIL_RUINS),     zoom, worldIconSelection, settings.useHybridScaling),
 				new WorldIconDrawer(declarations.get(LayerIds.ABANDONED_CAMPS), zoom, worldIconSelection, settings.useHybridScaling),
+				new WorldIconDrawer(declarations.get(LayerIds.NETHER_FOSSILS), zoom, worldIconSelection, settings.useHybridScaling),
+				new WorldIconDrawer(declarations.get(LayerIds.NETHER_FORTRESSES), zoom, worldIconSelection, settings.useHybridScaling),
+				new WorldIconDrawer(declarations.get(LayerIds.NETHER_BASTIONS), zoom, worldIconSelection, settings.useHybridScaling),
+				new WorldIconDrawer(declarations.get(LayerIds.NETHER_PORTALS), zoom, worldIconSelection, settings.useHybridScaling),
 				new WorldIconDrawer(declarations.get(LayerIds.END_CITY),        zoom, worldIconSelection, settings.useHybridScaling)
 		));
 		// @formatter:on

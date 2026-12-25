@@ -32,6 +32,11 @@ public class LayerIds {
 	public static final int TRAIL_RUINS          = 20;
 	public static final int ABANDONED_CAMPS      = 21;
 	public static final int BASTION_REMNANTS     = 22;
-	public static final int NUMBER_OF_LAYERS     = 23;
+	public static final int NETHER_BIOMES        = 23;
+	public static final int NETHER_FORTRESSES    = 24;
+	public static final int NETHER_BASTIONS      = 25;
+	public static final int NETHER_PORTALS       = 26;
+	public static final int NETHER_FOSSILS       = 27;
+	public static final int NUMBER_OF_LAYERS     = 28;
 	// @formatter:on
 }

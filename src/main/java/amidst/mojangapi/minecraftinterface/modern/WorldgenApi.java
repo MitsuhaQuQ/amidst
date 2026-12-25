@@ -55,6 +55,7 @@ abstract class WorldgenApi {
 
 	static final String OVERWORLD = "OVERWORLD";
 	static final String NETHER = "NETHER";
+	static final String END = "END";
 
 	/**
 	 * The adapter for the Minecraft behind the given loader. Since 1.18.2,
@@ -230,9 +231,11 @@ abstract class WorldgenApi {
 	Map<String, Stem> createStemsFromDefaults(Object registryAccess, WorldType worldType, long seed) {
 		Map<String, Stem> result = new HashMap<>();
 		Object dimensions = mc.callStatic(DIMENSION_TYPE, "defaultDimensions", registryAccess, seed);
-		Object nether = mc.call(dimensions, "get", mc.get(LEVEL_STEM, NETHER));
-		if (nether != null) {
-			result.put(NETHER, stemOf(nether));
+		for (String name : new String[] { NETHER, END }) {
+			Object stem = mc.call(dimensions, "get", mc.get(LEVEL_STEM, name));
+			if (stem != null) {
+				result.put(name, stemOf(stem));
+			}
 		}
 		Object overworldType = mc.call(registry(registryAccess, "DIMENSION_TYPE"), "getOrThrow", mc.get(DIMENSION_TYPE, "OVERWORLD_LOCATION"));
 		result.put(OVERWORLD, stem(createOverworldGenerator(registryAccess, worldType, seed), overworldType));

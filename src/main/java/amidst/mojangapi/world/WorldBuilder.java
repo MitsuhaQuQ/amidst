@@ -96,6 +96,8 @@ public class WorldBuilder {
 				versionFeatures.get(FeatureKey.ENABLED_LAYERS),
 				versionFeatures.get(FeatureKey.OVERWORLD_BIOME_DATA_ORACLE),
 				versionFeatures.get(FeatureKey.NETHER_BIOME_DATA_ORACLE),
+				versionFeatures.get(FeatureKey.NETHER_MAP),
+				versionFeatures.get(FeatureKey.END_BIOME_DATA_ORACLE),
 				versionFeatures.get(FeatureKey.END_ISLAND_ORACLE),
 				versionFeatures.get(FeatureKey.SLIME_CHUNK_ORACLE),
 				new SpawnProducer(worldSpawnOracle),

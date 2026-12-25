@@ -96,7 +96,7 @@ public class FragmentManager {
 	
 	@CalledOnlyBy(AmidstThread.EDT)
 	public void restartThreadPool() {
-		fragWorkers.shutdownNow();
+		fragWorkers.shutdown();
 		this.fragWorkers = createThreadPool();
 	}
 

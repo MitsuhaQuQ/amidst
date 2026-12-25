@@ -26,8 +26,7 @@ public enum ModernStructures {
 
 	/**
 	 * The icon for a structure of the vanilla data pack, or null for
-	 * structures that Amidst does not show, such as end cities, which Amidst
-	 * finds with its own code.
+	 * structures that Amidst does not show.
 	 */
 	public static DefaultWorldIconTypes iconOf(String structureKey) {
 		if (!structureKey.startsWith("minecraft:")) {
@@ -75,6 +74,9 @@ public enum ModernStructures {
 			return DefaultWorldIconTypes.TRAIL_RUINS;
 		case "trial_chambers":
 			return DefaultWorldIconTypes.TRIAL_CHAMBERS;
+		case "endcity":
+		case "end_city":
+			return DefaultWorldIconTypes.END_CITY;
 		case "fortress":
 			return DefaultWorldIconTypes.NETHER_FORTRESS;
 		case "bastion_remnant":
@@ -87,25 +89,34 @@ public enum ModernStructures {
 	}
 
 	/**
-	 * Shows the structures of some types in one dimension. Nether structures
-	 * are shown on the Overworld map, at their Overworld coordinates, like
-	 * the other nether structures of Amidst.
+	 * Uses native block coordinates on each map. Only the Overworld overlay
+	 * projects Nether structures to Overworld coordinates.
 	 */
 	@ThreadSafe
-	public static class Producer extends WorldIconProducer<Void> {
+	public static class Producer<T> extends WorldIconProducer<T> {
 		private final ModernDimension dimension;
 		private final Dimension amidstDimension;
+		private final boolean projectNether;
 		private final Set<DefaultWorldIconTypes> types;
 
 		public Producer(ModernDimension dimension, Dimension amidstDimension, DefaultWorldIconTypes... types) {
+			this(dimension, amidstDimension, amidstDimension == Dimension.NETHER, types);
+		}
+
+		static Producer<Void> netherMap(ModernDimension nether, DefaultWorldIconTypes... types) {
+			return new Producer<>(nether, Dimension.NETHER, false, types);
+		}
+
+		private Producer(ModernDimension dimension, Dimension amidstDimension, boolean projectNether, DefaultWorldIconTypes... types) {
+			this.projectNether = projectNether;
 			this.dimension = dimension;
 			this.amidstDimension = amidstDimension;
 			this.types = Collections.unmodifiableSet(EnumSet.of(types[0], types));
 		}
 
 		@Override
-		public void produce(CoordinatesInWorld corner, Consumer<WorldIcon> consumer, Void additionalData) {
-			Resolution chunks = amidstDimension == Dimension.NETHER ? Resolution.NETHER_CHUNK : Resolution.CHUNK;
+		public void produce(CoordinatesInWorld corner, Consumer<WorldIcon> consumer, T additionalData) {
+			Resolution chunks = projectNether ? Resolution.NETHER_CHUNK : Resolution.CHUNK;
 			dimension.findStructures(
 					(int) corner.getXAs(chunks),
 					(int) corner.getYAs(chunks),
@@ -120,7 +131,7 @@ public enum ModernStructures {
 		}
 
 		private CoordinatesInWorld toWorld(int blockX, int blockZ) {
-			if (amidstDimension == Dimension.NETHER) {
+			if (projectNether) {
 				return CoordinatesInWorld.from(
 						Resolution.NETHER.convertFromThisToWorld(blockX),
 						Resolution.NETHER.convertFromThisToWorld(blockZ));
@@ -129,7 +140,9 @@ public enum ModernStructures {
 		}
 
 		private WorldIcon createIcon(DefaultWorldIconTypes type, CoordinatesInWorld coordinates) {
-			return new WorldIcon(coordinates, type.getLabel(), type.getImage(), amidstDimension, amidstDimension != Dimension.OVERWORLD);
+			String label = type == DefaultWorldIconTypes.END_CITY ? "End City" : type.getLabel();
+			return new WorldIcon(coordinates, label, type.getImage(), amidstDimension,
+					amidstDimension != Dimension.OVERWORLD, projectNether);
 		}
 	}
 

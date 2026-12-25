@@ -26,6 +26,8 @@ public class World {
 	private final BiomeDataOracle overworldBiomeDataOracle;
 	private final Optional<BiomeDataOracle> netherBiomeDataOracle;
 	private final EndIslandOracle endIslandOracle;
+	private final Optional<NetherMap> netherMap;
+	private final Optional<BiomeDataOracle> endBiomeDataOracle;
 	private final SlimeChunkOracle slimeChunkOracle;
 	private final CachedWorldIconProducer spawnProducer;
 	private final CachedWorldIconProducer strongholdProducer;
@@ -53,6 +55,8 @@ public class World {
 			List<Integer> enabledLayers,
 			BiomeDataOracle overworldBiomeDataOracle,
 			Optional<BiomeDataOracle> netherBiomeDataOracle,
+			Optional<NetherMap> netherMap,
+			Optional<BiomeDataOracle> endBiomeDataOracle,
 			EndIslandOracle endIslandOracle,
 			SlimeChunkOracle slimeChunkOracle,
 			CachedWorldIconProducer spawnProducer,
@@ -79,6 +83,8 @@ public class World {
 		this.enabledLayers = enabledLayers;
 		this.overworldBiomeDataOracle = overworldBiomeDataOracle;
 		this.netherBiomeDataOracle = netherBiomeDataOracle;
+		this.netherMap = netherMap;
+		this.endBiomeDataOracle = endBiomeDataOracle;
 		this.endIslandOracle = endIslandOracle;
 		this.slimeChunkOracle = slimeChunkOracle;
 		this.spawnProducer = spawnProducer;
@@ -126,6 +132,14 @@ public class World {
 
 	public Optional<BiomeDataOracle> getNetherBiomeDataOracle() {
 		return netherBiomeDataOracle;
+	}
+
+	public Optional<NetherMap> getNetherMap() {
+		return netherMap;
+	}
+
+	public Optional<BiomeDataOracle> getEndBiomeDataOracle() {
+		return endBiomeDataOracle;
 	}
 
 	public EndIslandOracle getEndIslandOracle() {

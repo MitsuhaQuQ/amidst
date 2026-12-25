@@ -1,6 +1,8 @@
 package amidst.gui.main.menu;
 
+import java.awt.GraphicsEnvironment;
 import java.awt.Toolkit;
+import java.awt.event.InputEvent;
 
 import javax.swing.KeyStroke;
 
@@ -33,6 +35,7 @@ public enum MenuShortcuts implements MenuShortcut {
 
 	DISPLAY_DIMENSION_OVERWORLD("menu shift 1"),
 	DISPLAY_DIMENSION_END("menu shift 2"),
+	DISPLAY_DIMENSION_NETHER("menu shift 3"),
 
 	SHOW_SLIME_CHUNKS("menu 1"),
 	SHOW_WORLD_SPAWN("menu 2"),
@@ -44,6 +47,13 @@ public enum MenuShortcuts implements MenuShortcut {
 	SHOW_WOODLAND_MANSIONS("menu 8"),
 	SHOW_OCEAN_FEATURES("menu 9"),
 	SHOW_NETHER_FEATURES("menu 0"),
+	SHOW_NETHER_FOSSILS("menu shift F"),
+	SHOW_BASTION_REMNANTS("menu shift 4"),
+	SHOW_RUINED_PORTALS("menu shift 5"),
+	SHOW_ANCIENT_CITIES("menu shift 6"),
+	SHOW_TRIAL_CHAMBERS("menu shift 7"),
+	SHOW_TRAIL_RUINS("menu shift 8"),
+	SHOW_ABANDONED_CAMPS("menu shift 9"),
 
 	// It's okay to duplicate the Overworld layers shortcuts here, because
 	// the End layers will never be active at the same time.
@@ -53,7 +63,7 @@ public enum MenuShortcuts implements MenuShortcut {
 	SHOW_PLAYERS("menu P"),
 	ENABLE_ALL_LAYERS("menu E"),
 
-	RELOAD_BIOME_PROFILES("menu B"),;
+	RELOAD_BIOME_PROFILES("menu B");
 
 	public static KeyStroke getKeyStroke(String accelerator) {
 		return getPlatformSpecificKeyStroke(accelerator.replace("menu", ""), accelerator.contains("menu"));
@@ -64,7 +74,8 @@ public enum MenuShortcuts implements MenuShortcut {
 		int keycode = keyStroke.getKeyCode();
 		int keymask = keyStroke.getModifiers();
 		if (addMenuMask) {
-			keymask |= Toolkit.getDefaultToolkit().getMenuShortcutKeyMask();
+			keymask |= GraphicsEnvironment.isHeadless() ? InputEvent.CTRL_DOWN_MASK
+					: Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
 		}
 		return KeyStroke.getKeyStroke(keycode, keymask);
 	}
