@@ -7,6 +7,16 @@ Amidst
 
 Amidst is a tool to display an overview of a Minecraft world, without actually creating it.
 
+## About this fork: AI-assisted adaptation and behavioral verification
+
+This fork is independently maintained to extend Amidst's compatibility with newer Minecraft versions. Its adaptation workflow relies on AI-assisted automation for code changes and version-specific compatibility work, combined with maintainer-led verification of the resulting behavior.
+
+The verification process includes comparing map and structure results with Minecraft's own world-generation behavior and server-side results, such as `/locate` coordinates, where applicable. AI-generated changes are not treated as evidence of correctness by themselves. Behavioral verification does not guarantee that every seed, version or edge case is free of bugs.
+
+This development approach is specific to this fork and does not represent the development policy of upstream Amidst. Please report issues with this fork to [our issue tracker](https://github.com/MitsuhaQuQ/amidst/issues), rather than to the upstream maintainers.
+
+## Features
+
 Amidst **can**:
 
 * render an overview of a world from a given seed and Minecraft version
