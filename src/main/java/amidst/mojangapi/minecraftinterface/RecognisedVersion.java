@@ -32,6 +32,20 @@ public enum RecognisedVersion {
 	// TODO: stronghold reset on V1_9pre4?
 	UNKNOWN,
 	// Since 26.1, Minecraft is no longer obfuscated, so these versions are recognised by the id in version.json instead of a magic string.
+	_26_4_1("26.4.1", "26.4.1"),                                                                                                // matches the launcher version id: 26.4.1
+	_26_4_1_rc_4("26.4.1-rc-4", "26.4.1-rc-4"),                                                                                 // matches the launcher version id: 26.4.1-rc-4
+	_26_4_1_rc_3("26.4.1-rc-3", "26.4.1-rc-3"),                                                                                 // matches the launcher version id: 26.4.1-rc-3
+	_26_4_1_rc_2("26.4.1-rc-2", "26.4.1-rc-2"),                                                                                 // matches the launcher version id: 26.4.1-rc-2
+	_26_4_1_rc_1("26.4.1-rc-1", "26.4.1-rc-1"),                                                                                 // matches the launcher version id: 26.4.1-rc-1
+	_26_4("26.4", "26.4"),                                                                                                      // matches the launcher version id: 26.4
+	_26_4_rc_2("26.4-rc-2", "26.4-rc-2"),                                                                                       // matches the launcher version id: 26.4-rc-2
+	_26_4_rc_1("26.4-rc-1", "26.4-rc-1"),                                                                                       // matches the launcher version id: 26.4-rc-1
+	_26_4_pre_3("26.4-pre-3", "26.4-pre-3"),                                                                                    // matches the launcher version id: 26.4-pre-3
+	_26_4_pre_2("26.4-pre-2", "26.4-pre-2"),                                                                                    // matches the launcher version id: 26.4-pre-2
+	_26_4_pre_1("26.4-pre-1", "26.4-pre-1"),                                                                                    // matches the launcher version id: 26.4-pre-1
+	_26_4_snapshot_10("26.4-snapshot-10", "26.4-snapshot-10"),                                                                  // matches the launcher version id: 26.4-snapshot-10
+	_26_4_snapshot_9("26.4-snapshot-9", "26.4-snapshot-9"),                                                                     // matches the launcher version id: 26.4-snapshot-9
+	_26_4_snapshot_8("26.4-snapshot-8", "26.4-snapshot-8"),                                                                     // matches the launcher version id: 26.4-snapshot-8
 	_26_4_snapshot_7("26.4-snapshot-7", "26.4-snapshot-7"),                                                                     // matches the launcher version id: 26.4-snapshot-7
 	_26_4_snapshot_6("26.4-snapshot-6", "26.4-snapshot-6"),                                                                     // matches the launcher version id: 26.4-snapshot-6
 	_26_4_snapshot_5("26.4-snapshot-5", "26.4-snapshot-5"),                                                                     // matches the launcher version id: 26.4-snapshot-5
