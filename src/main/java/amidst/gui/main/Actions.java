@@ -324,8 +324,8 @@ public class Actions {
 						+ "Project Page: " + UpdateInformationRetriever.PROJECT_URL + "\n"
 						+ "Downloads: " + UpdateInformationRetriever.RELEASES_URL + "\n"
 						+ "Questions and bug reports: " + UpdateInformationRetriever.ISSUES_URL + "\n\n"
-						+ "Based on Amidst by Skidoodle aka skiphs and the toolbox4minecraft team,\n"
-						+ "which is no longer maintained: https://github.com/toolbox4minecraft/amidst");
+						+ "Based on Amidst by Skidoodle aka skiphs and the toolbox4minecraft team.\n"
+						+ "This fork is independently maintained.");
 	}
 
 	@CalledOnlyBy(AmidstThread.EDT)
