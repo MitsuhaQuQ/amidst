@@ -86,22 +86,17 @@ Amidst **cannot**:
   * diamond ore
   * cows
 
-## Amidst has found a new home
+## Project history (upstream Amidst)
 
 Amidst was moved to a new location, since Skidoodle aka skiphs is too busy to maintain it. It has also found some new developers. One of them is DrFrankenstone, a.k.a. Treer, who is the developer of AmidstExporter. Skidoodle is still an owner of Amidst and agreed to move the project.
 
-### Links
+### Links for this fork
 
 * [Download](https://github.com/MitsuhaQuQ/amidst/releases) - this fork, with support for Minecraft 1.18 and later
-* [Download of the original Amidst](https://github.com/toolbox4minecraft/amidst/releases) - up to Minecraft 1.17
-* [FAQ](https://github.com/toolbox4minecraft/amidst/wiki/FAQ)
-* [Wiki](https://github.com/toolbox4minecraft/amidst/wiki)
 * [Reporting a Bug](https://github.com/MitsuhaQuQ/amidst/issues) - please report bugs in this fork here, so we can fix them
-* [Requesting a Feature](https://github.com/toolbox4minecraft/amidst/wiki/Supporting-the-Development#requesting-a-feature)
-* [Thread in the minecraftforum](https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-tools/2970854-amidst-map-explorer-for-minecraft-1-14)
-* [Project Page](https://github.com/toolbox4minecraft/amidst)
-* [Supporting the Development](https://github.com/toolbox4minecraft/amidst/wiki/Supporting-the-Development)
-* [License Text](https://github.com/toolbox4minecraft/amidst/blob/master/LICENSE.txt)
+* [Requesting a Feature](https://github.com/MitsuhaQuQ/amidst/issues/new) - feature requests for this fork
+* [Project Page](https://github.com/MitsuhaQuQ/amidst)
+* [License Text](LICENSE.txt)
 
 ## What is my internet connection used for?
 
