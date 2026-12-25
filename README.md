@@ -86,7 +86,7 @@ Amidst was moved to a new location, since Skidoodle aka skiphs is too busy to ma
 * [Download of the original Amidst](https://github.com/toolbox4minecraft/amidst/releases) - up to Minecraft 1.17
 * [FAQ](https://github.com/toolbox4minecraft/amidst/wiki/FAQ)
 * [Wiki](https://github.com/toolbox4minecraft/amidst/wiki)
-* [Reporting a Bug](https://github.com/toolbox4minecraft/amidst/wiki/Supporting-the-Development#reporting-a-bug) - please report bugs, so we can fix them
+* [Reporting a Bug](https://github.com/MitsuhaQuQ/amidst/issues) - please report bugs in this fork here, so we can fix them
 * [Requesting a Feature](https://github.com/toolbox4minecraft/amidst/wiki/Supporting-the-Development#requesting-a-feature)
 * [Thread in the minecraftforum](https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-tools/2970854-amidst-map-explorer-for-minecraft-1-14)
 * [Project Page](https://github.com/toolbox4minecraft/amidst)
